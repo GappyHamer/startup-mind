@@ -1,12 +1,12 @@
 # startup-mind
 
-**만들기 전에 "만들 이유"를 먼저 통과시키는 Claude Code 스킬.**
+**만들기 전에 "만들 이유"를 먼저 확인하는 Codex · Claude Code 스킬.**
 
 폴 그레이엄 계열 창업론(How to Get Startup Ideas / Do Things That Don't Scale)을
 웹앱·서비스·애플리케이션을 만드는 관점으로 재해석해서 스킬로 만들었다.
 
-> Claude Code skill that gates you on problem definition, demand evidence, MVP scope,
-> and growth instrumentation before you write a line of product code. Korean content.
+> A Korean-language product validation skill for Codex and Claude Code: define the problem,
+> check demand, cut scope, and plan measurement before implementation.
 
 ## 왜
 
@@ -25,14 +25,14 @@
 
 | 게이트 | 통과 질문 | 산출물 |
 |---|---|---|
-| **G0 문제** | 실제 겪은 문제인가. 연락 가능한 사람 이름을 댈 수 있나 | `docs/startup/00-problem.md` |
+| **G0 문제** | 실제 겪은 문제인가. 근거가 있는 사용자 집단인가 | `docs/startup/00-problem.md` |
 | **G1 수요** | 나 말고 다른 사람이 돈이나 반복 사용으로 증명했나 | `docs/startup/01-validation.md` |
 | **G2 스코프** | build 통에 3개 이하 남았나. 6주 안에 나오나 | `docs/startup/02-mvp-scope.md` |
 | **G3 계측** | 지표와 피드백 채널이 론칭 전에 나가나 | 구현 계획의 태스크 |
 
 ### G1 검증 사다리
 
-아래 단을 통과하지 못하면 위로 올라가지 못한다. 코드 0줄로 걸러지는 구간이 대부분이다.
+현재 검증 방식에 해당하는 행동 증거를 확인한다. 약한 증거만 있으면 제품을 바로 구현하지 말고 검증 실험을 먼저 한다.
 
 | 단계 | 만드는 것 | 통과 기준 |
 |---|---|---|
@@ -42,52 +42,43 @@
 | L3 | 코어 기능 MVP | Revenue 또는 주 단위 반복 사용 |
 
 증거 강도: `돈을 냄 > 반복 사용 > 1회 사용 > 가입만 > "좋다"는 말`
-오른쪽 둘은 증거로 치지 않는다.
+가입이나 칭찬만으로는 통과하지 않는다.
 
-## 설치
+## 빠른 시작
+
+`startup-mind`를 클론한 다음, **적용할 프로젝트 루트에서** 아래 명령을 실행한다. 같은 이름의 스킬이 이미 있다면 먼저 백업하거나 변경점을 비교한다. `<checkout>`은 클론한 저장소의 실제 경로다.
+
+### Codex
+
+macOS/Linux:
 
 ```bash
-git clone https://github.com/GappyHamer/startup-mind.git
-cp -r startup-mind/skills/startup-lens ~/.claude/skills/
+mkdir -p .agents/skills/startup-lens
+cp -R "<checkout>/skills/startup-lens/." .agents/skills/startup-lens/
 ```
 
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/GappyHamer/startup-mind.git
-Copy-Item -Recurse startup-mind\skills\startup-lens $env:USERPROFILE\.claude\skills\
+$source = "<checkout>\skills\startup-lens"
+$target = ".agents\skills\startup-lens"
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force
 ```
 
-프로젝트 한정으로 쓰려면 `~/.claude/skills/` 대신 해당 프로젝트의 `.claude/skills/` 에 넣는다.
+프로젝트에서 Codex를 열고 `$startup-lens`를 선택한다. 사용자 범위에 설치하려면 각각 `~/.agents/skills/startup-lens` 또는 `$env:USERPROFILE\.agents\skills\startup-lens`를 대상으로 쓴다. 목록에 보이지 않으면 새 세션에서 확인한다. [Codex 스킬 공식 문서](https://learn.chatgpt.com/docs/build-skills)
 
-## 사용법
+### Claude Code
 
-설치하면 아래 같은 말에 자동으로 걸린다.
+위와 같은 방법으로 복사하되 대상만 `.claude/skills/startup-lens`로 바꾼다. 사용자 범위는 `~/.claude/skills/startup-lens`다. 프로젝트에서 Claude Code를 열고 `/startup-lens`를 실행한다.
 
-- "새 프로젝트 시작하자"
-- "이 기능 만들까 말까"
-- "MVP 범위 어디까지 잡지"
-- "첫 사용자 어떻게 모으지"
-- "스택 뭘로 할까"
+### 첫 사용
 
-직접 부르려면 `/startup-lens`.
+> 한국 소규모 게임팀용 버그 접수 도구를 만들까? 팀원 둘이 좋다고 했지만 실제 사용 기록은 없어. 스캐폴딩 전에 무엇을 확인할지부터 봐줘.
 
-게이트를 통과하면 대상 프로젝트에 `docs/startup/` 문서 3종이 남고,
-그 상태로 구현 단계에 넘어간다.
+예상: 수요를 미검증으로 표시하고, 실제 팀이 버그를 등록·재요청하는지 관찰할 작은 실험을 제안한다. 이 단계에서 앱 코드를 만들지 않는다. 반대로 이미 반복 사용이 확인됐다면 세 가지 이하의 MVP 기능과 론칭 전에 기록할 지표로 좁힌다. [재현 예시와 검증 방법](docs/verification.md)
 
-## superpowers 연동
-
-[superpowers](https://github.com/obra/superpowers) 플러그인과 같이 쓰면 앞단에 붙는다.
-
-```
-startup-lens (G0·G1·G2)
-  → superpowers:brainstorming            설계
-  → superpowers:writing-plans            계획 (G3 계측 태스크 포함)
-  → superpowers:executing-plans          구현
-  → superpowers:verification-before-completion   G3 확인
-```
-
-superpowers 없이도 단독으로 동작한다.
+superpowers는 선택 사항이다. 설치돼 있으면 게이트 다음에 연결하고, 없으면 현재 에이전트가 직접 구현 계획을 정리한다.
 
 ## 안에 뭐가 있나
 
@@ -131,6 +122,10 @@ skills/startup-lens/
 
 이 저장소의 문서는 위 내용을 **웹앱 구현 관점으로 재해석한 2차 저작물**이다.
 원문 텍스트 자체는 포함하지 않는다. 원문은 저자 사이트에서 직접 읽는 것을 권한다.
+
+## 기여와 사용 사례
+
+설치가 막혔거나 실제 프로젝트의 결정을 바꿨다면 [GitHub Issues](https://github.com/GappyHamer/startup-mind/issues/new/choose)에 남겨 주세요. 무엇을 만들기로 했는지보다, **무엇을 안 만들기로 했는지**와 다시 사용했는지가 특히 도움이 됩니다. 비공개 자료와 개인 정보는 올리지 마세요. 변경 기여는 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
 
 ## 라이선스
 

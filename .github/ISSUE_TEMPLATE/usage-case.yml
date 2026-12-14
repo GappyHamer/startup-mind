@@ -1,0 +1,29 @@
+name: 사용 사례 또는 설치 피드백
+description: 실제 작업에서 startup-lens가 바꾼 결정이나 막힌 지점을 공유합니다.
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: 사용 환경
+      options:
+        - Codex
+        - Claude Code
+        - 기타
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: startup-mind 버전 또는 커밋과 운영체제
+  - type: textarea
+    id: case
+    attributes:
+      label: 무엇을 시도했고 어떤 결과가 나왔나요?
+      description: 실제 프로젝트인지 합성 예시인지, 어떤 결정이 달라졌는지 알려주세요. 민감한 정보는 빼 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: 다시 사용했거나 막힌 지점을 고쳤나요?
+      description: 선택 사항입니다. 반복 사용, 재현 과정, 관련 이슈나 PR 링크가 있다면 남겨 주세요.
