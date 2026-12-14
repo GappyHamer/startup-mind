@@ -1,0 +1,45 @@
+name: Publish startup-mind v0.1.0 prerelease
+on:
+  push:
+    branches: ["release/v0.1.0-prerelease"]
+    paths: [".github/workflows/publish-v0.1.0.yml"]
+
+permissions: {}
+concurrency:
+  group: startup-mind-v0.1.0-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'GappyHamer/startup-mind'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SHA: "4c98d28a6695f676a5e15c5561084a7969e39490"
+      RELEASE_TAG: v0.1.0
+    steps:
+      - name: Publish the approved, verified commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,url; then
+            echo "Release already exists; this workflow will not modify it."
+            exit 0
+          fi
+          cat > "$RUNNER_TEMP/startup-mind-release.md" <<'NOTES'
+          Codex와 Claude Code에서 제품 아이디어를 검증하고 MVP 범위를 줄이는 한국어 스킬의 첫 테스트 버전입니다.
+
+          - 두 클라이언트용 설치 방법과 합성 예제, 기여 가이드를 추가했습니다.
+          - 수요가 확인되지 않으면 앱 구현 대신 작은 검증 실험을 제안합니다. Superpowers 설치는 필수가 아닙니다.
+          - Windows·Linux 패키지 검사와 Codex의 스킬 인식을 확인했습니다. 두 클라이언트의 실제 프롬프트 응답 검증은 아직 완료되지 않았습니다.
+
+          [설치 가이드](https://github.com/GappyHamer/startup-mind/blob/4c98d28a6695f676a5e15c5561084a7969e39490/README.md) · [실사용 피드백 남기기](https://github.com/GappyHamer/startup-mind/issues/new/choose)
+          NOTES
+          gh release create "$RELEASE_TAG" --target "$RELEASE_SHA" --prerelease --latest=false \
+            --title "startup-mind v0.1.0 (prerelease)" \
+            --notes-file "$RUNNER_TEMP/startup-mind-release.md"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$RELEASE_SHA"
+          gh release view "$RELEASE_TAG" --json url,isDraft,isPrerelease
